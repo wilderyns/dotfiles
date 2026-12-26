@@ -4,11 +4,6 @@ brew 'chezmoi'
 # Runescape!
 cask 'jagex' if OS.mac?
 
-# Battle.net
-# cask 'battle-net' if OS.mac?
-# Pretty useless cask, better off manually installing
-cask 'curseforge' if OS.mac?
-
 # Really good mac disk cleanup
 brew 'mole' if OS.mac?
 
@@ -60,8 +55,11 @@ brew "libyaml"
 brew 'curl'
 brew 'gnu-tar'
 brew 'gzip'
-cask 'godot' if OS.mac?
+# cask 'godot' if OS.mac?
 brew 'neovim'
+# Emacs Mac Port enables dynamic modules by default.
+tap 'railwaycat/emacsmacport' if OS.mac?
+brew 'railwaycat/emacsmacport/emacs-mac@29' if OS.mac?
 # Neovim/Mason manages tree-sitter-cli and language servers such as vtsls.
 brew 'git'
 brew 'gh'
@@ -74,6 +72,7 @@ brew 'gawk'
 brew 'mkcert'
 brew 'ripgrep'
 brew 'fd'
+brew 'coreutils'
 
 # Install the native macOS Codex application.
 cask 'codex' if OS.mac?
@@ -153,42 +152,43 @@ cask 'font-sauce-code-pro-nerd-font' if OS.mac?
 cask 'font-dejavu' if OS.mac?
 cask 'font-liberation' if OS.mac?
 
-### Pentesting and cybersecurity tools ###
-## Network Testing
-brew 'nmap'
-brew 'tcpdump'
-brew 'wireshark'
-cask 'wireshark-app' if OS.mac?
-brew 'netcat'
-
-## Web content discovery
-brew 'ffuf'
-brew 'feroxbuster'
-brew 'gobuster'
-
-## Subdomains & OSINT
-brew 'subfinder'
-brew 'amass'
-
-## Username OSINT
-brew 'sherlock'
-
-## Web scanning
-brew 'nuclei'
-brew 'sqlmap'
-
-## Interception
-cask 'burp-suite' if OS.mac?
-
-## Password testing
-brew 'john'
-brew 'hydra'
-
-## Tools
-brew 'cadaver'
-brew 'crunch'
-brew 'socat'
-brew 'macchanger' if OS.mac?
+# ### Just use Kali
+# ### Pentesting and cybersecurity tools ###
+# ## Network Testing
+# brew 'nmap'
+# brew 'tcpdump'
+# brew 'wireshark'
+# cask 'wireshark-app' if OS.mac?
+# brew 'netcat'
+#
+# ## Web content discovery
+# brew 'ffuf'
+# brew 'feroxbuster'
+# brew 'gobuster'
+#
+# ## Subdomains & OSINT
+# brew 'subfinder'
+# brew 'amass'
+#
+# ## Username OSINT
+# brew 'sherlock'
+#
+# ## Web scanning
+# brew 'nuclei'
+# brew 'sqlmap'
+#
+# ## Interception
+# cask 'burp-suite' if OS.mac?
+#
+# ## Password testing
+# brew 'john'
+# brew 'hydra'
+#
+# ## Tools
+# brew 'cadaver'
+# brew 'crunch'
+# brew 'socat'
+# brew 'macchanger' if OS.mac?
 
 ### App store apps that you can install with the 'mas' tool ###
 ### You'll need to sign in to the App Store first before running the script. ###

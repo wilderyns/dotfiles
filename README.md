@@ -9,8 +9,9 @@ Hello and welcome to my dotfiles, designed to work between macOS and standard Fe
 - [starship](https://github.com/starship/starship): with [catppuccin](https://github.com/catppuccin/nvim) theme.
 - [homebrew](https://github.com/Homebrew): macOS formulas and casks, see [Brewfile](https://github.com/wilderyns/dotfiles/blob/main/Brewfile)
 - [astronvim](https://github.com/AstroNvim/AstroNvim)
+- [Doom Emacs](https://github.com/doomemacs/core) on macOS and Fedora
 - dnf (Fedora):
-  - 1Password, Docker Engine, Ghostty, Sunshine, VS Code, Chromium, Firefox, Proton VPN, Neovim, and Zsh
+  - 1Password, Docker Engine, Emacs, Ghostty, Sunshine, VS Code, Chromium, Firefox, Proton VPN, Neovim, and Zsh
   - Bat, btop, eza, fastfetch, fd, fzf, GitHub CLI, rclone, ripgrep, tldr, yt-dlp, and zoxide
 - additional Fedora tools:
   - Dockhand, Zed, Starship, LazyGit, LazyDocker, Oh My Zsh, and Nerd Fonts
@@ -64,6 +65,15 @@ the shared developer and security tools. Fedora uses DNF for tools such as
 Wireshark, ffuf and Nuclei, and mise for Amass, feroxbuster and sqlmap.
 Burp Suite on Fedora uses the [PortSwigger installer](https://portswigger.net/burp/downloads).
 Crunch on Fedora is a manual install.
+
+### Doom Emacs
+
+Chezmoi installs Emacs Mac Port with Homebrew on macOS and `emacs`, `git`,
+`ripgrep`, and `fd-find` with DNF on Fedora. It clones Doom into
+`~/.config/emacs` (or `$XDG_CONFIG_HOME/emacs`) and runs the Doom installer.
+The installer creates the starter configuration in `~/.config/doom` by default
+and reuses any Doom configuration already present. Run `doom sync` after editing
+`init.el` or `packages.el`.
 
 ### Dockhand
 

@@ -6,6 +6,7 @@ cadaver
 chromium
 curl
 dnf-plugins-core
+emacs
 eza
 fastfetch
 fd-find

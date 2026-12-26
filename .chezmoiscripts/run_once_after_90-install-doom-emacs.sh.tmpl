@@ -1,0 +1,39 @@
+{{- if or (eq .chezmoi.os "darwin") (and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "fedora")) -}}
+#!/usr/bin/env bash
+set -euo pipefail
+
+{{ if eq .chezmoi.os "darwin" -}}
+# The package hook's shell environment does not carry over to this script.
+if ! command -v brew >/dev/null 2>&1; then
+  export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+fi
+emacs_prefix="$(brew --prefix railwaycat/emacsmacport/emacs-mac@29)"
+export PATH="$emacs_prefix/bin:$PATH"
+
+app="$emacs_prefix/Emacs.app"
+if [[ ! -d "$app" ]]; then
+  echo "Install Emacs Mac Port before setting up Doom Emacs." >&2
+  exit 1
+fi
+app_dir=/Applications
+if [[ ! -w "$app_dir" ]]; then
+  app_dir="$HOME/Applications"
+  mkdir -p "$app_dir"
+fi
+if [[ ! -e "$app_dir/Emacs.app" && ! -L "$app_dir/Emacs.app" ]]; then
+  ln -s "$app" "$app_dir/Emacs.app"
+fi
+{{ end -}}
+
+emacs_dir="${XDG_CONFIG_HOME:-$HOME/.config}/emacs"
+if [[ ! -e "$emacs_dir" && ! -L "$emacs_dir" ]]; then
+  mkdir -p "$(dirname "$emacs_dir")"
+  git clone --depth 1 https://github.com/doomemacs/core "$emacs_dir"
+fi
+if [[ ! -x "$emacs_dir/bin/doom" || ! -f "$emacs_dir/early-init.el" ]]; then
+  echo "Doom Emacs cannot use $emacs_dir because it contains another configuration." >&2
+  exit 1
+fi
+
+"$emacs_dir/bin/doom" --force install
+{{- end }}

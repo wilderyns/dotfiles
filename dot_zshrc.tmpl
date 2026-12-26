@@ -141,3 +141,6 @@ fi
 if (( $+commands[starship] )); then
   eval "$(starship init zsh)"
 fi
+
+# Doom Emacs CLI.
+export PATH="${XDG_CONFIG_HOME:-$HOME/.config}/emacs/bin:$PATH"

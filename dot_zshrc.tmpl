@@ -144,3 +144,19 @@ fi
 
 # Doom Emacs CLI.
 export PATH="${XDG_CONFIG_HOME:-$HOME/.config}/emacs/bin:$PATH"
+{{- if eq .chezmoi.os "darwin" }}
+
+# Launch the app bundle so macOS can bring its window to the front.
+emacs() {
+  if (( $# == 0 )); then
+    local app=/Applications/Emacs.app
+    [[ -d "$app" ]] || app="$HOME/Applications/Emacs.app"
+    if [[ -d "$app" ]]; then
+      open -a "$app"
+      return
+    fi
+  fi
+
+  command emacs "$@"
+}
+{{- end }}

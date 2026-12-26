@@ -18,7 +18,7 @@ fi
 manifest="$HOME/.config/dotfiles/vscode-extensions.txt"
 while IFS= read -r extension; do
   [[ -z "$extension" || "$extension" == \#* ]] && continue
-  if ! code --list-extensions | grep -Fxiq "$extension"; then
+  if ! code --list-extensions | grep -Fxi -- "$extension" >/dev/null; then
     code --install-extension "$extension" --force
   fi
 done < "$manifest"

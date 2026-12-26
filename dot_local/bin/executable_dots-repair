@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+source_dir=$(chezmoi source-path)
+script_dir="$source_dir/.chezmoiscripts"
+
+run_hook() {
+    chezmoi execute-template < "$script_dir/$1" | bash
+}
+
+case "${1:-}" in
+    native)
+        case "$(uname -s)" in
+            Darwin)
+                run_hook run_before_00-install-homebrew.sh.tmpl
+                run_hook run_onchange_before_10-apply-brewfile.sh.tmpl
+                ;;
+            Linux) run_hook run_onchange_before_05-install-fedora-packages.sh.tmpl ;;
+        esac
+        ;;
+    mise)
+        run_hook run_before_20-install-mise.sh.tmpl
+        run_hook run_onchange_after_70-install-mise-tools.sh.tmpl
+        ;;
+    node) run_hook run_onchange_after_90-node-tools.sh.tmpl ;;
+    docker) run_hook run_onchange_after_92-docker-plugins.sh.tmpl ;;
+    doom) run_hook run_onchange_after_95-install-doom-emacs.sh.tmpl ;;
+    fonts)
+        run_hook run_onchange_after_60-install-nerd-fonts.sh.tmpl
+        run_hook run_once_after_61-install-symbola.sh.tmpl
+        ;;
+    *)
+        echo "Usage: dots-repair {native|mise|node|docker|doom|fonts}" >&2
+        exit 2
+        ;;
+esac

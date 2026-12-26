@@ -9,3 +9,4 @@ Iosevka
 JetBrainsMono
 Monaspace
 SourceCodePro
+NerdFontsSymbolsOnly

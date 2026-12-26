@@ -1,0 +1,13 @@
+{{- if or (eq .chezmoi.os "darwin") (eq .chezmoi.os "linux") -}}
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ ! -x "$HOME/.local/bin/mise" ]]; then
+    echo "mise is missing. Run dots-repair mise." >&2
+    exit 1
+fi
+if [[ ! -x "$HOME/.local/share/node-tools/node_modules/.bin/prettier" ]]; then
+    echo "Shared Node tools are missing. Run dots-repair node." >&2
+    exit 1
+fi
+{{- end }}

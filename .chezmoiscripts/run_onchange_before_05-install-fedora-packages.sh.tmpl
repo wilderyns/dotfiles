@@ -2,7 +2,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Fedora build packages: {{ include "dot_config/dotfiles/fedora-build-packages.txt" | sha256sum }}
 # DNF manifest hash: {{ include "dot_config/dotfiles/dnf-packages.txt" | sha256sum }}
+
+if [[ -e /run/ostree-booted ]]; then
+  echo "Atomic Fedora: host packages are managed separately. See the README for Toolbox setup."
+  exit 0
+fi
 
 if [[ ! -r /etc/os-release ]]; then
   echo "Cannot identify this Linux distribution; skipping Fedora packages." >&2
@@ -24,7 +30,6 @@ fi
 manifest={{ joinPath .chezmoi.sourceDir "dot_config/dotfiles/dnf-packages.txt" | quote }}
 install_1password=false
 install_code=false
-install_docker=false
 install_ghostty=false
 install_proton=false
 install_sunshine=false
@@ -40,10 +45,6 @@ while IFS= read -r package; do
       ;;
     code)
       install_code=true
-      third_party_packages+=("$package")
-      ;;
-    containerd.io|docker-buildx-plugin|docker-ce|docker-ce-cli|docker-compose-plugin)
-      install_docker=true
       third_party_packages+=("$package")
       ;;
     ghostty)
@@ -62,7 +63,7 @@ while IFS= read -r package; do
       packages+=("$package")
       ;;
   esac
-done < "$manifest"
+done < <(cat "$manifest" {{ joinPath .chezmoi.sourceDir "dot_config/dotfiles/fedora-build-packages.txt" | quote }})
 
 if (( ${#packages[@]} > 0 )); then
   sudo dnf install -y "${packages[@]}"
@@ -106,18 +107,13 @@ EOF
   rm -f "$tmp_repo"
 fi
 
-if [[ "$install_docker" == true && ! -f /etc/yum.repos.d/docker-ce.repo ]]; then
-  sudo dnf config-manager addrepo \
-    --from-repofile https://download.docker.com/linux/fedora/docker-ce.repo
-fi
-
 if [[ "$install_ghostty" == true ]] && \
-  ! dnf repolist --enabled | grep -Fq copr:copr.fedorainfracloud.org:scottames:ghostty; then
+  ! dnf repolist --enabled | grep -F copr:copr.fedorainfracloud.org:scottames:ghostty >/dev/null; then
   sudo dnf copr enable -y scottames/ghostty
 fi
 
 if [[ "$install_sunshine" == true ]] && \
-  ! dnf repolist --enabled | grep -Fq copr:copr.fedorainfracloud.org:lizardbyte:beta; then
+  ! dnf repolist --enabled | grep -F copr:copr.fedorainfracloud.org:lizardbyte:beta >/dev/null; then
   sudo dnf copr enable -y lizardbyte/beta
 fi
 
@@ -135,7 +131,4 @@ if (( ${#third_party_packages[@]} > 0 )); then
   sudo dnf install -y "${third_party_packages[@]}"
 fi
 
-if [[ "$install_docker" == true ]]; then
-  sudo systemctl enable --now docker
-fi
 {{- end }}

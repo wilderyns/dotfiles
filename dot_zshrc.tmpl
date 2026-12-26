@@ -1,29 +1,30 @@
-# Keep user-installed tools available before initializing shell integrations.
-export PATH="$HOME/.local/bin:$PATH"
+# Keep the first occurrence of each PATH entry, including after a reload.
+typeset -U path PATH
+[[ ! -r "$HOME/.config/dotfiles/environment.sh" ]] || source "$HOME/.config/dotfiles/environment.sh"
 
-{{- if eq .chezmoi.os "darwin" }}
-# GUI-launched macOS terminals do not always inherit the login-shell Homebrew PATH.
-if (( ! $+commands[brew] )); then
-  if [[ -x /opt/homebrew/bin/brew ]]; then
-    eval "$(/opt/homebrew/bin/brew shellenv)"
-  elif [[ -x /usr/local/bin/brew ]]; then
-    eval "$(/usr/local/bin/brew shellenv)"
-  fi
+path=("$HOME/.local/bin" "$path[@]")
+
+# Activate mise after the manual PATH entries and before plugin completions.
+if [[ -x "$HOME/.local/bin/mise" ]]; then
+  eval "$("$HOME/.local/bin/mise" activate zsh)"
 fi
-{{- end }}
 
-# Oh My Zsh provides plugins and shell conveniences. Starship owns the prompt.
+export EDITOR=nvim
+export VISUAL="$EDITOR"
+alias vim=nvim
+
 export ZSH="$HOME/.oh-my-zsh"
 ZSH_THEME=""
-plugins=(git opentofu docker docker-compose)
-
+plugins=(git)
+(( $+commands[tofu] )) && plugins+=(opentofu)
+(( $+commands[docker] )) && plugins+=(docker docker-compose)
 if [[ -r "$ZSH/oh-my-zsh.sh" ]]; then
   source "$ZSH/oh-my-zsh.sh"
 fi
 
-export EDITOR="nvim"
-export VISUAL="$EDITOR"
-alias vim="nvim"
+node-tools() {
+  npm --prefix "$NODE_TOOLS_HOME" "$@"
+}
 
 # Work on and synchronize the chezmoi source repository.
 dots() {
@@ -117,35 +118,6 @@ dots() {
 
 {{- if eq .chezmoi.os "darwin" }}
 
-# macOS development tools.
-export ANDROID_HOME="$HOME/Library/Android/sdk"
-export ANDROID_SDK_ROOT="$ANDROID_HOME"
-export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
-export PATH="/Applications/Postgres.app/Contents/Versions/latest/bin:$PATH"
-{{- end }}
-
-# mise is installed in user space by https://mise.run/zsh.
-if [[ -x "$HOME/.local/bin/mise" ]]; then
-  eval "$("$HOME/.local/bin/mise" activate zsh)"
-fi
-
-if (( $+commands[fzf] )); then
-  source <(fzf --zsh)
-fi
-
-if (( $+commands[zoxide] )); then
-  eval "$(zoxide init zsh)"
-fi
-
-# Starship is installed by the platform package manager when available.
-if (( $+commands[starship] )); then
-  eval "$(starship init zsh)"
-fi
-
-# Doom Emacs CLI.
-export PATH="${XDG_CONFIG_HOME:-$HOME/.config}/emacs/bin:$PATH"
-{{- if eq .chezmoi.os "darwin" }}
-
 # Launch the app bundle so macOS can bring its window to the front.
 emacs() {
   if (( $# == 0 )); then
@@ -160,3 +132,16 @@ emacs() {
   command emacs "$@"
 }
 {{- end }}
+
+if (( $+commands[zoxide] )); then
+  eval "$(zoxide init zsh)"
+fi
+
+if [[ -t 0 && -t 1 && "${TERM:-dumb}" != dumb ]]; then
+  if (( $+commands[fzf] )); then
+    source <(fzf --zsh)
+  fi
+  if (( $+commands[starship] )); then
+    eval "$(starship init zsh)"
+  fi
+fi

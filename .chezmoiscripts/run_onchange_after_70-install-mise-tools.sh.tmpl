@@ -2,17 +2,27 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# mise config hash: {{ include "dot_config/mise/config.toml.tmpl" | sha256sum }}
+# mise config: {{ include "dot_config/mise/config.toml" | sha256sum }}
+# Shared environment: {{ include "dot_config/dotfiles/environment.sh" | sha256sum }}
+. "$HOME/.config/dotfiles/environment.sh"
 
 mise_bin="$HOME/.local/bin/mise"
-if [[ ! -x "$mise_bin" ]]; then
-  echo "mise is not installed; skipping configured tools." >&2
-  exit 1
+test -x "$mise_bin" || { echo "Run dots-repair mise to install mise." >&2; exit 1; }
+cd "$HOME/.config/dotfiles"
+
+if [[ -e /run/ostree-booted && "${DOTFILES_ATOMIC_FULL_MISE:-0}" != 1 ]]; then
+    echo "Atomic Fedora: installing Node on the host. Install the full toolchain inside Toolbox or Distrobox."
+    "$mise_bin" install --yes node
+else
+    "$mise_bin" install --yes
+    "$mise_bin" exec php -- php -r '
+        $required = ["ctype", "curl", "dom", "iconv", "intl", "mbstring", "openssl",
+                     "pdo_pgsql", "session", "simplexml", "tokenizer", "xml", "zip"];
+        foreach ($required as $name) {
+            if (!extension_loaded($name)) { fwrite(STDERR, "PHP extension missing: $name\n"); $bad = true; }
+        }
+        exit(empty($bad) ? 0 : 1);
+    '
 fi
-
-# Gem post-install hooks invoke `mise reshim` by name, so mise itself must be
-# available on PATH even though this script invokes it by absolute path.
-export PATH="$(dirname "$mise_bin"):$PATH"
-
-"$mise_bin" install --yes
+"$mise_bin" reshim
 {{- end }}

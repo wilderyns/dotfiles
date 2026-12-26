@@ -1,0 +1,71 @@
+{{- if or (eq .chezmoi.os "darwin") (eq .chezmoi.os "linux") -}}
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Doom init: {{ include "dot_config/doom/init.el" | sha256sum }}
+# Doom packages: {{ include "dot_config/doom/packages.el" | sha256sum }}
+# mise config: {{ include "dot_config/mise/config.toml" | sha256sum }}
+# Shared environment: {{ include "dot_config/dotfiles/environment.sh" | sha256sum }}
+
+# A launcher or terminal can carry project-specific tool paths. Save a clean
+# global PATH with stable mise shims so the GUI also works after tool updates.
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+. "$HOME/.config/dotfiles/environment.sh"
+shims="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/shims"
+dotfiles_prepend_path "$shims"
+
+if ! command -v emacs >/dev/null 2>&1 || ! command -v rg >/dev/null 2>&1; then
+    if [[ -e /run/ostree-booted ]]; then
+        echo "Atomic Fedora: make graphical Emacs and ripgrep available, then run dots-repair doom."
+        exit 0
+    fi
+    echo "Doom needs Emacs and ripgrep. Run dots-repair native first." >&2
+    exit 1
+fi
+
+xdg_config="${XDG_CONFIG_HOME:-$HOME/.config}"
+emacs_dir="$xdg_config/emacs"
+doom_dir="$HOME/.config/doom"
+test -f "$doom_dir/init.el" && test -f "$doom_dir/config.el" && test -f "$doom_dir/packages.el" || {
+    echo "Apply the managed Doom configuration before bootstrapping Doom." >&2
+    exit 1
+}
+if [[ "$xdg_config" != "$HOME/.config" && ! -e "$xdg_config/doom" && ! -L "$xdg_config/doom" ]]; then
+    mkdir -p "$xdg_config"
+    ln -s "$doom_dir" "$xdg_config/doom"
+fi
+if [[ -n "${DOOMDIR:-}" || -d "$xdg_config/doom" ]]; then
+    doom_dir="${DOOMDIR:-$xdg_config/doom}"
+fi
+mkdir -p "$doom_dir/snippets"
+
+if [[ ! -e "$emacs_dir" && ! -L "$emacs_dir" ]]; then
+    mkdir -p "$xdg_config"
+    git clone --depth 1 https://github.com/doomemacs/core "$emacs_dir"
+fi
+doom="$emacs_dir/bin/doom"
+if [[ ! -x "$doom" || ! -f "$emacs_dir/early-init.el" ]]; then
+    echo "Cannot bootstrap Doom over the existing directory $emacs_dir." >&2
+    exit 1
+fi
+
+# Doom snapshots its process environment. Keep project credentials and tokens
+# out of the snapshot by supplying only the environment this setup needs.
+doom_env=(env -i "HOME=$HOME" "PATH=$PATH" "SHELL=${SHELL:-/bin/sh}"
+    "USER=${USER:-$(id -un)}" "LOGNAME=${LOGNAME:-$(id -un)}"
+    "XDG_CONFIG_HOME=$xdg_config" "DOOMDIR=$doom_dir" "NODE_TOOLS_HOME=$NODE_TOOLS_HOME"
+    "ANDROID_HOME=$ANDROID_HOME" "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT")
+for name in XDG_DATA_HOME XDG_CACHE_HOME XDG_STATE_HOME MISE_DATA_DIR MISE_GLOBAL_CONFIG_FILE LANG LC_ALL; do
+    if [[ -n "${!name:-}" ]]; then
+        doom_env+=("$name=${!name}")
+    fi
+done
+
+cd "$HOME/.config/dotfiles"
+if [[ ! -f "$emacs_dir/sources/doom+/README.org" && ! -f "$emacs_dir/sources/doom+/README.md" ]]; then
+    "${doom_env[@]}" "$doom" --force install --no-config --env
+else
+    "${doom_env[@]}" "$doom" --force sync --env
+fi
+"${doom_env[@]}" "$doom" doctor
+{{- end }}

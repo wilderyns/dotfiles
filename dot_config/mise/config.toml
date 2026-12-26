@@ -1,0 +1,130 @@
+# Global mise configuration. Pin individual projects in their own mise.toml.
+# Prettier and its plugins remain in ~/.local/share/node-tools.
+[tools]
+# Runtimes and SDKs
+flutter = { version = "latest", os = ["macos", "linux/x64"] }
+android-sdk = { version = "latest", os = ["macos", "linux/x64"] }
+go = "latest"
+java = "temurin"
+node = "latest"
+python = "latest"
+ruby = "latest"
+rust = "latest"
+yarn = { version = "latest", depends = ["node"] }
+zig = "latest"
+php = "8.5"
+
+# Ruby and iOS
+"gem:cocoapods" = { version = "latest", os = ["macos"], depends = ["ruby"] }
+"gem:debug" = { version = "latest", depends = ["ruby"] }
+"gem:foreman" = { version = "latest", depends = ["ruby"] }
+"gem:htmlbeautifier" = { version = "latest", depends = ["ruby"] }
+"gem:rails" = { version = "latest", depends = ["ruby"] }
+"gem:ruby-lsp" = { version = "latest", depends = ["ruby"] }
+"gem:solargraph" = { version = "latest", depends = ["ruby"] }
+"gem:standard" = { version = "latest", depends = ["ruby"] }
+
+# PHP CLIs. Project libraries remain in composer.json.
+"github:composer/composer" = { version = "2", asset_pattern = "composer.phar", format = "raw", bin = "composer", depends = ["php"] }
+"github:symfony-cli/symfony-cli" = "latest"
+
+# Python
+uv = "latest"
+"pypi:black" = { version = "latest", depends = ["python", "uv"] }
+"pypi:pytest" = { version = "latest", depends = ["python", "uv"] }
+ruff = "latest"
+
+# Go and SQL
+"go:golang.org/x/tools/gopls" = { version = "latest", depends = ["go"] }
+"go:github.com/fatih/gomodifytags" = { version = "latest", depends = ["go"] }
+"go:github.com/cweill/gotests/gotests" = { version = "latest", depends = ["go"] }
+"go:github.com/x-motemen/gore/cmd/gore" = { version = "latest", depends = ["go"] }
+"go:github.com/air-verse/air" = { version = "latest", depends = ["go"] }
+golangci-lint = "latest"
+sqlc = "latest"
+"go:github.com/pressly/goose/v3/cmd/goose" = { version = "latest", depends = ["go"] }
+
+# Editor and source control
+neovim = "latest"
+"npm:bash-language-server" = { version = "latest", depends = ["node"] }
+"npm:graphql-language-service-cli" = { version = "latest", depends = ["node"] }
+"pypi:python-lsp-server" = { version = "latest", depends = ["python", "uv"] }
+rust-analyzer = "latest"
+gh = "latest"
+lazygit = "latest"
+just = "latest"
+mkcert = "latest"
+hugo = "latest"
+
+# Containers. Fedora uses the existing host runtime.
+docker-cli = { version = "latest", os = ["macos"] }
+docker-compose = { version = "latest", os = ["macos"] }
+"github:docker/buildx" = { version = "latest", bin = "docker-buildx", os = ["macos"] }
+lima = { version = "latest", os = ["macos"] }
+colima = { version = "latest", os = ["macos"] }
+lazydocker = "latest"
+"go:github.com/reteps/dockerfmt" = { version = "latest", depends = ["go"] }
+hadolint = "latest"
+
+# Infrastructure and cloud
+opentofu = "latest"
+terraform = "latest"
+kubectl = "latest"
+helm = "latest"
+ansible = { version = "latest", depends = ["python", "uv"] }
+gcloud = "latest"
+
+# Shell and CI
+shellcheck = "latest"
+shfmt = "latest"
+arbitre = "latest"
+"pypi:yamllint" = { version = "latest", depends = ["python", "uv"] }
+jq = "latest"
+yq = "latest"
+
+# Publishing
+pandoc = "latest"
+typst = "latest"
+"github:tectonic-typesetting/tectonic" = { version = "latest", version_prefix = "tectonic@" }
+
+[tasks.docker-plugins]
+description = "Expose mise-managed Compose and Buildx to Docker on macOS"
+run = 'dots-repair docker'
+
+# Keep the SDK outside the versioned command-line tools directory.
+# Override ANDROID_NDK_VERSION when a project requires a particular revision.
+[tasks.android-components]
+description = "Install Android platform tools and the NDK after accepting SDK licenses"
+run = '''
+set -eu
+sdk="${ANDROID_HOME:?Set ANDROID_HOME to your SDK directory}"
+mkdir -p "$sdk"
+revision="${ANDROID_NDK_VERSION:-}"
+if [ -z "$revision" ]; then
+    # Reuse an SDK-managed revision if a project does not specify one.
+    revision=$(
+        for file in "$sdk"/ndk/*/source.properties; do
+            [ -f "$file" ] || continue
+            awk '/^Pkg.Revision[[:space:]]*=/ && $3 ~ /^[0-9]+[.][0-9]+[.][0-9]+$/ {print $3; exit}' "$file"
+        done | sort -t. -k1,1n -k2,2n -k3,3n | tail -1
+    )
+fi
+if [ -z "$revision" ]; then
+    available=$(sdkmanager --sdk_root="$sdk" --list --channel=0)
+    revision=$(printf '%s\n' "$available" | awk '$1 ~ /^ndk;[0-9]+[.][0-9]+[.][0-9]+$/ {print substr($1,5)}' | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)
+fi
+[ -n "$revision" ] || { echo "Set ANDROID_NDK_VERSION to the required revision." >&2; exit 1; }
+echo "Installing Android components in $sdk with NDK $revision"
+sdkmanager --sdk_root="$sdk" --install platform-tools "ndk;$revision"
+test -x "$sdk/platform-tools/adb"
+test -f "$sdk/ndk/$revision/source.properties"
+"$sdk/platform-tools/adb" version
+'''
+
+[settings]
+activate_aggressive = true
+
+# Keep existing Android overrides via MISE_ANDROID_HOME.
+[env]
+ANDROID_HOME = "{% if env.MISE_ANDROID_HOME is defined %}{{env.MISE_ANDROID_HOME}}{% elif env.ANDROID_HOME is defined %}{{env.ANDROID_HOME}}{% elif os() == 'macos' %}{{env.HOME}}/Library/Android/sdk{% else %}{{env.ANDROID_HOME | default(value=env.HOME ~ '/Android/Sdk')}}{% endif %}"
+_.path = ["{% if env.MISE_ANDROID_HOME is defined %}{{env.MISE_ANDROID_HOME}}{% elif env.ANDROID_HOME is defined %}{{env.ANDROID_HOME}}{% elif os() == 'macos' %}{{env.HOME}}/Library/Android/sdk{% else %}{{env.ANDROID_HOME | default(value=env.HOME ~ '/Android/Sdk')}}{% endif %}/platform-tools"]

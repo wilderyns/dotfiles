@@ -1,0 +1,44 @@
+{{- if eq .chezmoi.os "darwin" -}}
+#!/usr/bin/env bash
+set -euo pipefail
+
+# mise config: {{ include "dot_config/mise/config.toml" | sha256sum }}
+. "$HOME/.config/dotfiles/environment.sh"
+mise_bin="$HOME/.local/bin/mise"
+shims="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/shims"
+plugins="${DOCKER_CONFIG:-$HOME/.docker}/cli-plugins"
+
+cd "$HOME/.config/dotfiles"
+"$mise_bin" reshim
+for name in docker-compose docker-buildx; do
+    if [[ ! -x "$shims/$name" ]]; then
+        echo "Missing mise shim $name. Run dots-repair mise, then dots-repair docker." >&2
+        exit 1
+    fi
+done
+
+mkdir -p "$plugins"
+for name in docker-compose docker-buildx; do
+    link="$plugins/$name"
+    target=
+    if [[ -L "$link" ]]; then
+        target=$(readlink "$link")
+    fi
+    case "$target" in
+        "$shims/$name") continue ;;
+        "/opt/homebrew/bin/$name"|"/usr/local/bin/$name")
+            # These two links were managed by the previous dotfiles.
+            ln -sfn "$shims/$name" "$link"
+            continue
+            ;;
+    esac
+    if [[ -e "$link" || -L "$link" ]]; then
+        echo "Keeping existing Docker plugin $link"
+        continue
+    fi
+    ln -s "$shims/$name" "$link"
+done
+
+"$mise_bin" exec docker-cli -- docker compose version
+"$mise_bin" exec docker-cli -- docker buildx version
+{{- end }}

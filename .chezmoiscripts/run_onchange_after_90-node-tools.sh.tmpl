@@ -1,0 +1,11 @@
+{{- if or (eq .chezmoi.os "darwin") (eq .chezmoi.os "linux") -}}
+#!/usr/bin/env bash
+set -euo pipefail
+
+# package.json: {{ include "dot_local/share/node-tools/package.json" | sha256sum }}
+# package-lock.json: {{ include "dot_local/share/node-tools/package-lock.json" | sha256sum }}
+# Global Node selector: {{ (include "dot_config/mise/config.toml" | fromToml).tools.node | toJson | sha256sum }}
+. "$HOME/.config/dotfiles/environment.sh"
+cd "$NODE_TOOLS_HOME"
+"$HOME/.local/bin/mise" exec node -- npm ci --include=dev --no-fund
+{{- end }}

@@ -1,12 +1,11 @@
 # Fedora repository packages
-android-tools
 bat
 btop
 cadaver
 chromium
 curl
 dnf-plugins-core
-emacs
+emacs-pgtk
 eza
 fastfetch
 fd-find
@@ -16,24 +15,17 @@ flatpak
 fontconfig
 fuse3
 fzf
-gh
 git
 gobuster
 godot
-hugo
 hydra
 john
-just
 macchanger
 make
-mkcert
-neovim
 nmap
 nmap-ncat
 nuclei
-opentofu
 openvpn
-php
 proton-vpn-gnome-desktop
 # Preload the Proton daemon's BCC stack before its RPM script starts the service.
 python3-bcc
@@ -58,10 +50,5 @@ zsh
 # Packages from repositories configured by the installer
 1password
 code
-containerd.io
-docker-buildx-plugin
-docker-ce
-docker-ce-cli
-docker-compose-plugin
 ghostty
 Sunshine

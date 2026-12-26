@@ -16,5 +16,5 @@ else
 fi
 
 eval "$("$brew_bin" shellenv)"
-brew bundle --file={{ joinPath .chezmoi.sourceDir "Brewfile" | quote }}
+HOMEBREW_NO_INSTALL_CLEANUP=1 brew bundle install --no-upgrade --file={{ joinPath .chezmoi.sourceDir "Brewfile" | quote }}
 {{- end }}

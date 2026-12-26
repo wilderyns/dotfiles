@@ -3,13 +3,18 @@
 .config/nvim/pack/**
 README.md
 
+.local/share/node-tools/node_modules
+.local/share/node-tools/node_modules/**
+.config/doom/**/*.elc
+.config/doom/**/*.eln
+
 {{- if ne .chezmoi.os "darwin" }}
-.docker
-.docker/cli-plugins
-.docker/cli-plugins/docker-buildx
-.docker/cli-plugins/docker-compose
+Brewfile
 {{- end }}
 
+{{- if ne .chezmoi.os "linux" }}
+.local/bin/fedora-media
+{{- end }}
 # VS Code stores user settings in different locations on macOS and Linux.
 {{- if ne .chezmoi.os "darwin" }}
 Library/Application Support/Code
@@ -20,6 +25,7 @@ Library/Application Support/Code/**
 .config/Code/**
 .config/dotfiles/flatpaks.txt
 .config/dotfiles/dnf-packages.txt
+.config/dotfiles/fedora-build-packages.txt
 .config/dotfiles/nerd-fonts.txt
 .config/environment.d
 .config/environment.d/**

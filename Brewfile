@@ -1,129 +1,114 @@
-# macOS packages and applications
+# macOS packages. The official mise installer handles mise itself.
+# Development CLIs, runtimes and document tools live in mise.
+
+# Bootstrap, shell and system utilities
 brew 'chezmoi'
-
-# Runescape!
-cask 'jagex' if OS.mac?
-
-# Really good mac disk cleanup
-brew 'mole' if OS.mac?
-
-# Deskflow
-tap 'deskflow/tap' if OS.mac?
-cask 'deskflow' if OS.mac?
-
-### Dev tools and languages ###
-brew 'php'
-cask 'jamovi' if OS.mac?
-
-# Language runtimes and SDKs are managed in ~/.config/mise/config.toml.
-# brew 'mise'
-# We now install mise using their recommended: curl https://mise.run/zsh | sh
-
-brew 'libpq'
-brew 'wget'
-brew 'rclone'
+brew 'git'
 brew 'zsh'
 brew 'starship'
-brew 'hugo'
-brew 'openvpn'
-brew 'opentofu'
-brew 'docker'
-brew 'docker-buildx' if OS.mac?
-brew 'docker-compose'
-brew 'docker-credential-helper' if OS.mac?
-brew 'colima' if OS.mac?
-brew 'lazydocker'
-
-# CocoaPods is also managed by Mise through its gem backend.
-cask 'android-platform-tools' if OS.mac?
-cask 'android-commandlinetools' if OS.mac?
-cask 'android-ndk' if OS.mac?
-cask 'zed' if OS.mac?
-
-# Latex document preparation
-brew 'pandoc'
-brew 'tectonic'
-brew 'typst'
-
-# General dev stuff
-brew "openssl@3"
-brew "readline"
-brew "sqlite3"
-brew "xz"
-brew "zlib"
-brew "libyaml"
+brew 'wget'
 brew 'curl'
+brew 'rclone'
 brew 'gnu-tar'
 brew 'gzip'
-# cask 'godot' if OS.mac?
-brew 'neovim'
-# Emacs Mac Port enables dynamic modules by default.
-tap 'railwaycat/emacsmacport' if OS.mac?
-brew 'railwaycat/emacsmacport/emacs-mac@29' if OS.mac?
-# Neovim/Mason manages tree-sitter-cli and language servers such as vtsls.
-brew 'git'
-brew 'gh'
-brew 'lazygit'
-brew 'make'
-brew 'just' if OS.mac?
-brew 'telnet' if OS.mac?
-brew 'gpg'
 brew 'gawk'
-brew 'mkcert'
+brew 'coreutils'
+brew 'findutils'
 brew 'ripgrep'
 brew 'fd'
-brew 'coreutils'
+brew 'fzf'
+brew 'zoxide'
+brew 'tmux'
+brew 'make'
+brew 'gpg'
+brew 'telnet' if OS.mac?
+brew 'mole' if OS.mac?
+brew 'yt-dlp'
+brew 'openvpn'
 
-# Install the native macOS Codex application.
-cask 'codex' if OS.mac?
-
-# Web dev projects
+# Native build dependencies and local database services
+brew 'openssl@3'
+brew 'readline'
+brew 'sqlite'
+brew 'xz'
+brew 'zlib'
+brew 'libyaml'
+brew 'libpq'
 brew 'mysql'
 brew 'postgresql@18'
-cask 'db-browser-for-sqlite' if OS.mac?
-cask 'pgadmin4' if OS.mac?
 brew 'redis'
-
-brew 'yt-dlp'
 brew 'watchman'
 
-### Popular Mac apps ###
-cask_args force: true if OS.mac?
+# Additional native build dependencies
+brew 'autoconf'
+brew 're2c'
+brew 'freetype'
+brew 'gd' # Shared library used by mise-built PHP.
+brew 'jpeg-turbo'
+brew 'libpng'
+brew 'webp'
+brew 'gmp'
+brew 'libsodium'
+brew 'gdbm'
+brew 'ncurses'
+brew 'bison'
+brew 'bzip2'
+brew 'gettext'
+brew 'icu4c'
+brew 'libedit'
+brew 'libiconv'
+brew 'libxml2'
+brew 'libzip'
+brew 'oniguruma'
+brew 'pkgconf'
+
+# Native Docker Keychain integration
+brew 'docker-credential-helper' if OS.mac?
+
+# Emacs Plus and Deskflow. Limit trust to the individual casks.
+tap 'd12frosted/emacs-plus' if OS.mac?
+cask 'd12frosted/emacs-plus/emacs-plus-app', trusted: true if OS.mac?
+tap 'deskflow/tap' if OS.mac?
+cask 'deskflow/tap/deskflow', trusted: true if OS.mac?
+
+# macOS applications
+cask 'jamovi' if OS.mac?
+cask 'zed' if OS.mac?
+cask 'codex' if OS.mac?
+cask 'db-browser-for-sqlite' if OS.mac?
+cask 'pgadmin4' if OS.mac?
+cask 'jagex' if OS.mac?
 cask '1password' if OS.mac?
 cask '1password-cli' if OS.mac?
-cask 'appcleaner'	if OS.mac?
-cask 'balenaetcher'	if OS.mac?
-cask 'chatgpt'	if OS.mac?
-cask 'daisydisk'	if OS.mac?
-cask 'discord'	if OS.mac?
-cask 'cyberduck'	if OS.mac?
+cask 'appcleaner' if OS.mac?
+cask 'etcher' if OS.mac?
+cask 'chatgpt' if OS.mac?
+cask 'daisydisk' if OS.mac?
+cask 'discord' if OS.mac?
+cask 'cyberduck' if OS.mac?
 cask 'mongodb-compass' if OS.mac?
-cask 'firefox'	if OS.mac?
-cask 'gcloud-cli'	if OS.mac?
+cask 'firefox' if OS.mac?
 cask 'github' if OS.mac?
-cask 'google-chrome'	if OS.mac?
-# Moving away from Google Drive, never use it
-# cask 'google-drive'	if OS.mac?
-cask 'ghostty'	if OS.mac?
-cask 'microsoft-teams'	if OS.mac?
-cask 'moonlight'	if OS.mac?
-cask 'obsidian'	if OS.mac?
+cask 'google-chrome' if OS.mac?
+cask 'ghostty' if OS.mac?
+cask 'microsoft-teams' if OS.mac?
+cask 'moonlight' if OS.mac?
+cask 'obsidian' if OS.mac?
 cask 'bruno' if OS.mac?
-cask 'libreoffice' if OS.mac? #replaced Microsoft Office
-cask 'protonvpn'	if OS.mac?
-cask 'runelite'   if OS.mac?
+cask 'libreoffice' if OS.mac?
+cask 'protonvpn' if OS.mac?
+cask 'runelite' if OS.mac?
 cask 'scrivener' if OS.mac?
-cask 'steam'   if OS.mac?
-cask 'syncthing-app'   if OS.mac?
-cask 'the-unarchiver'   if OS.mac?
+cask 'steam' if OS.mac?
+cask 'syncthing-app' if OS.mac?
+cask 'the-unarchiver' if OS.mac?
 brew 'tailscale' if OS.mac?
 cask 'tailscale-app' if OS.mac?
 cask 'tunnelblick' if OS.mac?
 cask 'vlc' if OS.mac?
 cask 'whatsapp' if OS.mac?
-cask 'windows-app'  if OS.mac?
+cask 'windows-app' if OS.mac?
 cask 'utm' if OS.mac?
-# cask 'typora' if OS.mac? Really like this but no bibliography support so Obsidian it is
 cask 'zotero' if OS.mac?
 
 # Fonts
@@ -151,57 +136,10 @@ cask 'font-source-code-pro-for-powerline' if OS.mac?
 cask 'font-sauce-code-pro-nerd-font' if OS.mac?
 cask 'font-dejavu' if OS.mac?
 cask 'font-liberation' if OS.mac?
+cask 'font-symbols-only-nerd-font' if OS.mac?
 
-# ### Just use Kali
-# ### Pentesting and cybersecurity tools ###
-# ## Network Testing
-# brew 'nmap'
-# brew 'tcpdump'
-# brew 'wireshark'
-# cask 'wireshark-app' if OS.mac?
-# brew 'netcat'
-#
-# ## Web content discovery
-# brew 'ffuf'
-# brew 'feroxbuster'
-# brew 'gobuster'
-#
-# ## Subdomains & OSINT
-# brew 'subfinder'
-# brew 'amass'
-#
-# ## Username OSINT
-# brew 'sherlock'
-#
-# ## Web scanning
-# brew 'nuclei'
-# brew 'sqlmap'
-#
-# ## Interception
-# cask 'burp-suite' if OS.mac?
-#
-# ## Password testing
-# brew 'john'
-# brew 'hydra'
-#
-# ## Tools
-# brew 'cadaver'
-# brew 'crunch'
-# brew 'socat'
-# brew 'macchanger' if OS.mac?
-
-### App store apps that you can install with the 'mas' tool ###
-### You'll need to sign in to the App Store first before running the script. ###
-### Visit https://github.com/mas-cli/mas#-usage for more info. ###
+# Mac App Store
 brew 'mas' if OS.mac?
-# mas '1Blocker', id: 1365531024
-# mas '1Password', id: 1333542190
-# mas 'DuckDuckGo Privacy Essentials', id: 1482920575
-# mas 'GarageBand', id: 682658836
-# mas 'iMovie', id: 408981434
-# mas 'Keynote', id: 361285480
-# mas 'Numbers', id: 361304891
-# mas 'Pages', id: 361309726
 mas 'PDFGear: PDF Editor & Reader', id: 6469021132 if OS.mac?
 mas 'Pixelmator Pro', id: 1289583905 if OS.mac?
 mas 'Xcode', id: 497799835 if OS.mac?

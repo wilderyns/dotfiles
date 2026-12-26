@@ -1,0 +1,4 @@
+.DS_Store
+/dot_local/share/node-tools/node_modules/
+/dot_config/doom/**/*.elc
+/dot_config/doom/**/*.eln

@@ -1,0 +1,39 @@
+{{- if or (eq .chezmoi.os "darwin") (eq .chezmoi.os "linux") -}}
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Debian's 2.60 release includes permission to redistribute the font.
+# https://metadata.ftp-master.debian.org/changelogs/main/t/ttf-ancient-fonts/ttf-ancient-fonts_2.60-2_copyright
+{{- if eq .chezmoi.os "darwin" }}
+font_dir="$HOME/Library/Fonts"
+{{- else }}
+font_dir="${XDG_DATA_HOME:-$HOME/.local/share}/fonts"
+{{- end }}
+if [[ -s "$font_dir/Symbola_hint.ttf" ]] ||
+   { command -v fc-list >/dev/null 2>&1 && [[ -n "$(fc-list :family=Symbola)" ]]; }; then
+    exit 0
+fi
+
+if ! command -v ar >/dev/null 2>&1; then
+    echo "Symbola needs ar to extract Debian's package. See the README for manual font setup." >&2
+    exit 0
+fi
+temp=$(mktemp -d)
+trap 'rm -rf "$temp"' EXIT
+url=https://deb.debian.org/debian/pool/main/t/ttf-ancient-fonts/fonts-symbola_2.60-2_all.deb
+checksum=a773d7a853d88f4d34b4b5f314024b11cebaa3d536e410d8f80879d39d7c49f0
+curl -fsSL "$url" -o "$temp/symbola.deb"
+{{- if eq .chezmoi.os "darwin" }}
+actual=$(shasum -a 256 "$temp/symbola.deb" | awk '{print $1}')
+{{- else }}
+actual=$(sha256sum "$temp/symbola.deb" | awk '{print $1}')
+{{- end }}
+[[ "$actual" == "$checksum" ]] || { echo "Symbola checksum mismatch." >&2; exit 1; }
+ar -p "$temp/symbola.deb" data.tar.xz | tar -xOf - ./usr/share/fonts/truetype/ancient-scripts/Symbola_hint.ttf > "$temp/Symbola_hint.ttf"
+test -s "$temp/Symbola_hint.ttf"
+mkdir -p "$font_dir"
+install -m 0644 "$temp/Symbola_hint.ttf" "$font_dir/Symbola_hint.ttf"
+if command -v fc-cache >/dev/null 2>&1; then
+    fc-cache "$font_dir"
+fi
+{{- end }}

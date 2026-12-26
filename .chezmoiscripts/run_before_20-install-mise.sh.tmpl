@@ -4,13 +4,12 @@ set -euo pipefail
 
 mise_bin="$HOME/.local/bin/mise"
 if [[ -x "$mise_bin" ]]; then
-  echo "mise is already installed at $mise_bin"
   exit 0
 fi
 
-# This is mise's zsh-specific installer. It also appends an activation line;
-# chezmoi applies the managed .zshrc afterwards, replacing that temporary line.
-curl -fsSL https://mise.run/zsh | sh
+# Install the binary without editing any shell startup files.
+# gzip also works when a pinned or partially updated Fedora image has mismatched zstd libraries.
+curl -fsSL https://mise.run | MISE_INSTALL_EXT="${MISE_INSTALL_EXT:-tar.gz}" MISE_INSTALL_PATH="$mise_bin" sh
 
 if [[ ! -x "$mise_bin" ]]; then
   echo "mise installation failed: $mise_bin was not created." >&2

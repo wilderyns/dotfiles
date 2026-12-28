@@ -54,3 +54,5 @@
 ;; Theme
 (package! catppuccin-theme)
 (package! rainbow-delimiters)
+
+(package! tldr)

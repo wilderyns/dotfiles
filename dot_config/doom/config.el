@@ -105,6 +105,10 @@
   (add-to-list 'default-frame-alist '(ns-appearance . dark))
   (add-to-list 'default-frame-alist '(ns-transparent-titlebar . t)))
 
+(after! projectile
+  (setq projectile-project-search-path
+        '(("~/Projects" . 2))))
+
 ;; Whenever you reconfigure a package, make sure to wrap your config in an
 ;; `with-eval-after-load' block, otherwise Doom's defaults may override your
 ;; settings. E.g.
@@ -140,7 +144,17 @@
 (setq frame-resize-pixelwise t)
 (setq window-resize-pixelwise t)
 
+;; Fill the available desktop on startup
+(add-to-list 'initial-frame-alist '(fullscreen . maximized))
+
 ;; Doom's GraphQL module can start Eglot, but Eglot does not list this server.
 (after! eglot
   (add-to-list 'eglot-server-programs
                '((graphql-mode graphql-ts-mode) . ("graphql-lsp" "server" "--method" "stream"))))
+
+;;; Spell checking
+
+(setq ispell-program-name "aspell"
+      ispell-dictionary "en_GB"
+      ispell-extra-args '("--sug-mode=ultra"
+                          "--run-together"))

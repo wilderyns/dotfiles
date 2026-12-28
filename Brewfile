@@ -25,6 +25,7 @@ brew 'telnet' if OS.mac?
 brew 'mole' if OS.mac?
 brew 'yt-dlp'
 brew 'openvpn'
+brew 'aspell'
 
 # Native build dependencies and local database services
 brew 'openssl@3'

@@ -56,6 +56,18 @@ just = "latest"
 mkcert = "latest"
 hugo = "latest"
 
+"npm:intelephense" = "latest"
+"npm:twiggy-language-server" = "latest"
+"npm:pyright" = "latest"
+"npm:svelte-language-server" = "latest"
+"npm:vscode-langservers-extracted" = "latest"
+"npm:yaml-language-server" = "latest"
+"go:github.com/sqls-server/sqls" = "latest"
+
+# Lua development
+lua-language-server = "latest"
+stylua = "latest"
+
 # Containers. Fedora uses the existing host runtime.
 docker-cli = { version = "latest", os = ["macos"] }
 docker-compose = { version = "latest", os = ["macos"] }

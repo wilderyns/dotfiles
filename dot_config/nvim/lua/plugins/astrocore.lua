@@ -1,84 +1,73 @@
-if true then return {} end -- WARN: REMOVE THIS LINE TO ACTIVATE THIS FILE
-
--- AstroCore provides a central place to modify mappings, vim options, autocommands, and more!
--- Configuration documentation can be found with `:h astrocore`
--- NOTE: We highly recommend setting up the Lua Language Server (`:LspInstall lua_ls`)
---       as this provides autocomplete and documentation while editing
+-- ~/.config/nvim/lua/plugins/astrocore.lua
+-- Use from an editor pane. Paths are relative to Neovim's working directory.
+local function open_named_file()
+  local cwd = vim.fn.getcwd()
+  vim.ui.input({ prompt = "Open or create in " .. cwd .. ": ", completion = "file" }, function(name)
+    if not name or name:match "^%s*$" then return end
+    if name:sub(-1) == "/" then
+      vim.notify("Enter a filename after the directory.", vim.log.levels.WARN)
+      return
+    end
+    if name:sub(1, 2) == "~/" then
+      name = vim.env.HOME .. name:sub(2)
+    elseif name:sub(1, 1) ~= "/" then
+      name = vim.fs.joinpath(cwd, name)
+    end
+    local path = vim.fn.fnamemodify(name, ":p")
+    if vim.fn.isdirectory(path) == 1 then
+      vim.notify("That path is a directory.", vim.log.levels.WARN)
+      return
+    end
+    local parent = vim.fn.fnamemodify(path, ":h")
+    if vim.fn.isdirectory(parent) == 0 then vim.fn.mkdir(parent, "p") end
+    -- Pass the path literally, including spaces, % and #. Never force an edit.
+    vim.api.nvim_cmd({ cmd = "edit", args = { path }, magic = { file = false, bar = false } }, {})
+  end)
+end
 
 ---@type LazySpec
 return {
   "AstroNvim/astrocore",
-  ---@type AstroCoreOpts
   opts = {
-    -- Configure core features of AstroNvim
-    features = {
-      large_buf = { size = 1024 * 256, lines = 10000 }, -- set global limits for large files for disabling features like treesitter
-      autopairs = true, -- enable autopairs at start
-      cmp = true, -- enable completion at start
-      diagnostics = { virtual_text = true, virtual_lines = false }, -- diagnostic settings on startup
-      highlighturl = true, -- highlight URLs at start
-      notifications = true, -- enable notifications at start
-    },
-    -- Diagnostics configuration (for vim.diagnostics.config({...})) when diagnostics are on
-    diagnostics = {
-      virtual_text = true,
-      underline = true,
-    },
-    -- passed to `vim.filetype.add`
-    filetypes = {
-      -- see `:h vim.filetype.add` for usage
-      extension = {
-        foo = "fooscript",
-      },
-      filename = {
-        [".foorc"] = "fooscript",
-      },
-      pattern = {
-        [".*/etc/foo/.*"] = "fooscript",
-      },
-    },
-    -- vim options can be configured here
     options = {
-      opt = { -- vim.opt.<key>
-        relativenumber = true, -- sets vim.opt.relativenumber
-        number = true, -- sets vim.opt.number
-        spell = false, -- sets vim.opt.spell
-        signcolumn = "yes", -- sets vim.opt.signcolumn to yes
-        wrap = false, -- sets vim.opt.wrap
-      },
-      g = { -- vim.g.<key>
-        -- configure global vim variables (vim.g)
-        -- NOTE: `mapleader` and `maplocalleader` must be set in the AstroNvim opts or before `lazy.setup`
-        -- This can be found in the `lua/lazy_setup.lua` file
+      opt = {
+        -- Appearance
+        number = true,
+        relativenumber = true,
+        showmode = false,
+        cursorline = true,
+        signcolumn = "yes",
+        wrap = false,
+        scrolloff = 5,
+        sidescrolloff = 5,
+
+        -- Defaults. Filetype plugins and .editorconfig can override these.
+        expandtab = true,
+        tabstop = 4,
+        shiftwidth = 4,
+        softtabstop = -1,
+        autoindent = true,
+
+        -- Pane placement and desktop integration
+        splitright = true,
+        splitbelow = true,
+        mouse = "a",
+        clipboard = "unnamedplus",
+
+        -- Search ignores case until the query includes a capital letter.
+        ignorecase = true,
+        smartcase = true,
+        incsearch = true,
+        undofile = true,
       },
     },
-    -- Mappings can be configured through AstroCore as well.
-    -- NOTE: keycodes follow the casing in the vimdocs. For example, `<Leader>` must be capitalized
     mappings = {
-      -- first key is the mode
       n = {
-        -- second key is the lefthand side of the map
-
-        -- navigate buffer tabs
-        ["]b"] = { function() require("astrocore.buffer").nav(vim.v.count1) end, desc = "Next buffer" },
-        ["[b"] = { function() require("astrocore.buffer").nav(-vim.v.count1) end, desc = "Previous buffer" },
-
-        -- mappings seen under group name "Buffer"
-        ["<Leader>bd"] = {
-          function()
-            require("astroui.status.heirline").buffer_picker(
-              function(bufnr) require("astrocore.buffer").close(bufnr) end
-            )
-          end,
-          desc = "Close buffer from tabline",
-        },
-
-        -- tables with just a `desc` key will be registered with which-key if it's installed
-        -- this is useful for naming menus
-        -- ["<Leader>b"] = { desc = "Buffers" },
-
-        -- setting a mapping to false will disable it
-        -- ["<C-S>"] = false,
+        ["<Leader>N"] = { open_named_file, desc = "Open or create file by path" },
+        ["<C-s>"] = { "<Cmd>write<CR>", desc = "Save file" },
+      },
+      i = {
+        ["<C-s>"] = { "<Cmd>write<CR>", desc = "Save file" },
       },
     },
   },

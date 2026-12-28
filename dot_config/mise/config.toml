@@ -98,6 +98,7 @@ yq = "latest"
 pandoc = "latest"
 typst = "latest"
 "github:tectonic-typesetting/tectonic" = { version = "latest", version_prefix = "tectonic@" }
+"github:VincentLanglet/Twig-CS-Fixer" = { version = "latest", asset_pattern = "twig-cs-fixer.phar", bin = "twig-cs-fixer" }
 
 [tasks.docker-plugins]
 description = "Expose mise-managed Compose and Buildx to Docker on macOS"

@@ -4,7 +4,7 @@ local root = vim.env.NODE_TOOLS_HOME or vim.fn.expand("~/.local/share/node-tools
 local prettier = root .. "/node_modules/.bin/prettier"
 local plugins = {
   php = "@prettier/plugin-php",
-  twig = "@zackad/prettier-plugin-twig",
+
   svelte = "prettier-plugin-svelte",
 }
 local resolved = {}
@@ -39,12 +39,13 @@ local servers = {
   { "lua_ls", "lua-language-server", { "lua" } },
 }
 local by_ft = {
+  twig = { "twig-cs-fixer" },
   go = { "gofmt" }, python = { "black" }, lua = { "stylua" },
   sql = { "project_pgformat" }, pgsql = { "project_pgformat" },
   sh = { "shfmt" }, bash = { "shfmt" },
 }
 for _, ft in ipairs({
-  "php", "twig", "svelte", "javascript", "javascriptreact", "typescript",
+  "php", "svelte", "javascript", "javascriptreact", "typescript",
   "typescriptreact", "css", "scss", "less", "html", "json", "jsonc", "yaml",
 }) do
   by_ft[ft] = { "shared_prettier" }
@@ -140,7 +141,7 @@ return {
             end
 
             if plugins[ft] then vim.list_extend(args, { "--plugin", plugin_path(plugins[ft]) }) end
-            if ft == "php" or ft == "twig" then
+            if ft == "php" then
               vim.list_extend(args, { "--tab-width", "4" })
             end
             return args

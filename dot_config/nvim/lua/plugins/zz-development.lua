@@ -39,7 +39,7 @@ local servers = {
   { "lua_ls", "lua-language-server", { "lua" } },
 }
 local by_ft = {
-  twig = { "twig-cs-fixer" },
+  twig = { "twig_djlint" },
   go = { "gofmt" }, python = { "black" }, lua = { "stylua" },
   sql = { "project_pgformat" }, pgsql = { "project_pgformat" },
   sh = { "shfmt" }, bash = { "shfmt" },
@@ -111,6 +111,20 @@ return {
     opts = {
       formatters_by_ft = by_ft,
       formatters = {
+        twig_djlint = {
+          command = "djlint",
+          stdin = true,
+          args = {
+            "--profile=jinja",
+            "--indent=4",
+            "--max-line-length=120",
+            "--max-attribute-length=120",
+            "--quote-style=single",
+            "--preserve-blank-lines",
+            "--reformat",
+            "-",
+          },
+        },
         shared_prettier = {
           command = prettier,
           stdin = true,
